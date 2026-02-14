@@ -1,6 +1,23 @@
-<h2>Upload PDF</h2>
+<div class="upload-wrapper">
+  <div class="upload-card">
+    <h1>Chat With Your PDF</h1>
+    <p class="subtitle">Upload a PDF and start asking questions instantly</p>
 
-<%= form_with url: documents_path, local: true, multipart: true do %>
-  <%= file_field_tag :file %>
-  <%= submit_tag "Upload" %>
-<% end %>
+    <%= form_with url: documents_path, local: true, multipart: true, html: { class: "upload-form" } do %>
+      <label class="file-drop">
+        <span class="upload-icon">📄</span>
+        <span id="file-name">Click to choose a PDF</span>
+        <%= file_field_tag :file, accept: "application/pdf", onchange: "updateFileName(this)" %>
+      </label>
+
+      <%= submit_tag "Upload & Chat", class: "upload-btn" %>
+    <% end %>
+  </div>
+</div>
+
+<script>
+function updateFileName(input) {
+  const fileName = input.files[0]?.name || "Click to choose a PDF";
+  document.getElementById("file-name").innerText = fileName;
+}
+</script>
