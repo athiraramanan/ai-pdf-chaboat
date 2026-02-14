@@ -1,0 +1,6 @@
+<h2>Upload PDF</h2>
+
+<%= form_with url: documents_path, local: true, multipart: true do %>
+  <%= file_field_tag :file %>
+  <%= submit_tag "Upload" %>
+<% end %>

@@ -1,0 +1,28 @@
+<h2>Chat With PDF</h2>
+
+<input type="hidden" id="document_id" value="<%= @document.id %>">
+
+<input type="text" id="question" placeholder="Ask something...">
+<button onclick="askQuestion()">Ask</button>
+
+<div id="response"></div>
+
+<script>
+function askQuestion() {
+  fetch("/chats/ask", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRF-Token": document.querySelector("[name='csrf-token']").content
+    },
+    body: JSON.stringify({
+      question: document.getElementById("question").value,
+      document_id: document.getElementById("document_id").value
+    })
+  })
+  .then(res => res.json())
+  .then(data => {
+    document.getElementById("response").innerText = data.answer;
+  });
+}
+</script>

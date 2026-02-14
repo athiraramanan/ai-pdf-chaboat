@@ -1,0 +1,140 @@
+/* 🌍 Page background */
+.page {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #e0e7ff, #f8fafc);
+}
+
+/* 🧠 Chat card */
+.chat-card {
+  width: 100%;
+  max-width: 720px;
+  height: 80vh;
+  background: #ffffff;
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.12);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 🔝 Header */
+.header {
+  padding: 16px 20px;
+  font-size: 18px;
+  font-weight: 600;
+  background: #111827;
+  color: white;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* 💬 Messages area */
+.messages {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  background: #f9fafb;
+}
+
+/* 💬 Message wrapper */
+.msg {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.msg.user {
+  justify-content: flex-end;
+}
+
+/* 🫧 Bubble */
+.bubble {
+  max-width: 70%;
+  padding: 12px 16px;
+  border-radius: 14px;
+  line-height: 1.4;
+  font-size: 15px;
+}
+
+/* 🧑 User bubble */
+.msg.user .bubble {
+  background: #2563eb;
+  color: white;
+  border-bottom-right-radius: 4px;
+}
+
+/* 🤖 AI bubble */
+.msg.ai .bubble {
+  background: white;
+  color: #111;
+  border: 1px solid #e5e7eb;
+  border-bottom-left-radius: 4px;
+}
+
+/* 😀 Avatar */
+.avatar {
+  font-size: 22px;
+}
+
+/* ⌨️ Input area */
+.input-box {
+  padding: 14px;
+  display: flex;
+  gap: 10px;
+  border-top: 1px solid #e5e7eb;
+  background: #fff;
+}
+
+textarea {
+  flex: 1;
+  resize: none;
+  border-radius: 10px;
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  font-size: 14px;
+}
+
+button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 0 18px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+/* ✨ Typing indicator */
+.typing {
+  font-style: italic;
+  opacity: 0.6;
+  margin-top: 8px;
+}
+
+/* 🌙 Dark mode */
+body.dark .page {
+  background: linear-gradient(135deg, #020617, #111827);
+}
+
+body.dark .chat-card {
+  background: #020617;
+}
+
+body.dark .messages {
+  background: #020617;
+}
+
+body.dark .bubble {
+  background: #111827;
+  color: #e5e7eb;
+  border-color: #1f2937;
+}
+
+body.dark textarea {
+  background: #020617;
+  color: #e5e7eb;
+  border-color: #1f2937;
+}

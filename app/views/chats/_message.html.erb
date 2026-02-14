@@ -1,0 +1,6 @@
+<div class="<%= message.user? ? 'text-right' : 'text-left' %>">
+  <div class="inline-block max-w-xl px-4 py-2 rounded-lg
+    <%= message.user? ? 'bg-blue-600 text-white' : 'bg-white text-gray-800 border' %>">
+    <%= message.content %>
+  </div>
+</div>

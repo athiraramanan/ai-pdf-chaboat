@@ -1,0 +1,22 @@
+<div class="page">
+  <div class="chat-card">
+    <div class="header">
+      ⚡ PDF Chatbot
+      <span class="toggle" onclick="toggleTheme()">🌙</span>
+    </div>
+
+    <div id="messages" class="messages"></div>
+
+    <form id="chat-form" class="input-box">
+      <textarea
+        id="input"
+        rows="1"
+        placeholder="Ask something about your PDF…"
+      ></textarea>
+
+      <input type="file" id="pdfFile" accept="application/pdf" />
+
+      <button type="submit">Send</button>
+    </form>
+  </div>
+</div>
