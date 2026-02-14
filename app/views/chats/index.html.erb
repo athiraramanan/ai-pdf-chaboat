@@ -1,14 +1,158 @@
-<h2>Chat With PDF</h2>
+<div class="chat-container">
+  <div class="chat-header">
+    Chat with your PDF
+  </div>
 
-<input type="hidden" id="document_id" value="<%= @document.id %>">
+  <div id="chat-box" class="chat-box"></div>
 
-<input type="text" id="question" placeholder="Ask something...">
-<button onclick="askQuestion()">Ask</button>
+  <div class="chat-input">
+    <input type="hidden" id="document_id" value="<%= @document_id %>">
+    <input type="text" id="question" placeholder="Ask something about your PDF..." autocomplete="off">
+    <button onclick="askQuestion()">Send</button>
+  </div>
+</div>
 
-<div id="response"></div>
+<style>
+body {
+  margin: 0;
+  background: #f7f7f8;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.chat-container {
+  width: 95%;
+  max-width: 1200px;
+  height: 92vh;
+  margin: 20px auto;
+  background: white;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+}
+
+.chat-header {
+  padding: 20px 30px;
+  font-weight: 600;
+  font-size: 18px;
+  background: #111827;
+  color: white;
+  border-top-left-radius: 14px;
+  border-top-right-radius: 14px;
+}
+
+.chat-box {
+  flex: 1;
+  padding: 30px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.message {
+  padding: 14px 20px;
+  border-radius: 16px;
+  max-width: 70%;
+  line-height: 1.6;
+  font-size: 15px;
+  word-wrap: break-word;
+}
+
+.user {
+  background: #2563eb;
+  color: white;
+  align-self: flex-end;
+}
+
+.bot {
+  background: #f1f5f9;
+  color: #111827;
+  align-self: flex-start;
+}
+
+.loading {
+  font-style: italic;
+  opacity: 0.6;
+}
+
+.chat-input {
+  display: flex;
+  padding: 20px;
+  border-top: 1px solid #e5e7eb;
+  background: #fafafa;
+  border-bottom-left-radius: 14px;
+  border-bottom-right-radius: 14px;
+}
+
+.chat-input input {
+  flex: 1;
+  padding: 14px;
+  border-radius: 12px;
+  border: 1px solid #ddd;
+  font-size: 15px;
+  margin-right: 12px;
+}
+
+.chat-input input:focus {
+  outline: none;
+  border-color: #2563eb;
+}
+
+.chat-input button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  padding: 14px 26px;
+  border-radius: 12px;
+  cursor: pointer;
+  font-size: 15px;
+  transition: background 0.2s ease;
+}
+
+.chat-input button:hover {
+  background: #1d4ed8;
+}
+
+/* Scrollbar styling */
+.chat-box::-webkit-scrollbar {
+  width: 6px;
+}
+
+.chat-box::-webkit-scrollbar-thumb {
+  background: #ccc;
+  border-radius: 4px;
+}
+</style>
 
 <script>
+const chatBox = document.getElementById("chat-box");
+const questionInput = document.getElementById("question");
+
+questionInput.addEventListener("keypress", function(e) {
+  if (e.key === "Enter") {
+    askQuestion();
+  }
+});
+
+function appendMessage(text, className) {
+  const msg = document.createElement("div");
+  msg.className = "message " + className;
+  msg.innerText = text;
+  chatBox.appendChild(msg);
+  chatBox.scrollTop = chatBox.scrollHeight;
+  return msg;
+}
+
 function askQuestion() {
+  const question = questionInput.value.trim();
+  if (!question) return;
+
+  appendMessage(question, "user");
+  questionInput.value = "";
+
+  const loadingMsg = appendMessage("Thinking...", "bot loading");
+
   fetch("/chats/ask", {
     method: "POST",
     headers: {
@@ -16,13 +160,18 @@ function askQuestion() {
       "X-CSRF-Token": document.querySelector("[name='csrf-token']").content
     },
     body: JSON.stringify({
-      question: document.getElementById("question").value,
+      question: question,
       document_id: document.getElementById("document_id").value
     })
   })
   .then(res => res.json())
   .then(data => {
-    document.getElementById("response").innerText = data.answer;
+    loadingMsg.remove();
+    appendMessage(data.answer, "bot");
+  })
+  .catch(() => {
+    loadingMsg.remove();
+    appendMessage("Something went wrong.", "bot");
   });
 }
 </script>
