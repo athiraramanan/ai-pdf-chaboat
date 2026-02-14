@@ -1,17 +1,41 @@
-<div class="chat-container">
-  <div class="chat-header">
-    Chat with your PDF
+<div class="layout">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      Your Documents
+    </div>
+
+    <div class="document-list">
+      <% @documents.each do |doc| %>
+        <a href="<%= chats_path(document_id: doc.id) %>"
+           class="document-item <%= 'active' if doc.id.to_s == @document_id.to_s %>">
+          <%= doc.title %>
+        </a>
+      <% end %>
+    </div>
+
+    <div class="new-upload">
+      <%= link_to "＋ Upload New PDF", root_path %>
+    </div>
   </div>
 
-  <div id="chat-box" class="chat-box"></div>
+  <!-- Chat Area -->
+  <div class="chat-container">
+    <div class="chat-header">
+      Chat with: <%= Document.find(@document_id).title rescue "" %>
+    </div>
 
-  <div class="chat-input">
-    <input type="hidden" id="document_id" value="<%= @document_id %>">
-    <input type="text" id="question" placeholder="Ask something about your PDF..." autocomplete="off">
-    <button onclick="askQuestion()">Send</button>
+    <div id="chat-box" class="chat-box"></div>
+
+    <div class="chat-input">
+      <input type="hidden" id="document_id" value="<%= @document_id %>">
+      <input type="text" id="question" placeholder="Ask something..." autocomplete="off">
+      <button onclick="askQuestion()">Send</button>
+    </div>
   </div>
+
 </div>
-
 
 
 <script>
@@ -19,9 +43,7 @@ const chatBox = document.getElementById("chat-box");
 const questionInput = document.getElementById("question");
 
 questionInput.addEventListener("keypress", function(e) {
-  if (e.key === "Enter") {
-    askQuestion();
-  }
+  if (e.key === "Enter") askQuestion();
 });
 
 function appendMessage(text, className) {
@@ -30,7 +52,6 @@ function appendMessage(text, className) {
   msg.innerText = text;
   chatBox.appendChild(msg);
   chatBox.scrollTop = chatBox.scrollHeight;
-  return msg;
 }
 
 function askQuestion() {
@@ -40,7 +61,7 @@ function askQuestion() {
   appendMessage(question, "user");
   questionInput.value = "";
 
-  const loadingMsg = appendMessage("Thinking...", "bot loading");
+  appendMessage("Thinking...", "bot");
 
   fetch("/chats/ask", {
     method: "POST",
@@ -55,12 +76,8 @@ function askQuestion() {
   })
   .then(res => res.json())
   .then(data => {
-    loadingMsg.remove();
+    chatBox.lastChild.remove();
     appendMessage(data.answer, "bot");
-  })
-  .catch(() => {
-    loadingMsg.remove();
-    appendMessage("Something went wrong.", "bot");
   });
 }
 </script>

@@ -20,7 +20,8 @@
 # end
 class ChatsController < ApplicationController
   def index
-    @document_id = params[:document_id]
+    @documents = Document.order(created_at: :desc)
+    @document_id = params[:document_id] || @documents.first&.id
   end
 
   def ask
