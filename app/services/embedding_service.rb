@@ -1,41 +1,24 @@
-# class EmbeddingService
-#   def self.embed(text)
-#     response = HTTParty.post(
-#       "https://api.openai.com/v1/embeddings",
-#       headers: {
-#         "Authorization" => "Bearer #{ENV['OPENAI_API_KEY']}",
-#         "Content-Type" => "application/json"
-#       },
-#       body: {
-#         model: "text-embedding-3-small",
-#         input: text
-#       }.to_json
-#     )
-
-#     if response.success?
-#       response["data"][0]["embedding"]
-#     else
-#       Rails.logger.error("OpenAI Embedding Error: #{response.body}")
-#       nil
-#     end
-#   end
-# end
 class EmbeddingService
   def self.embed(text)
+    url = "https://generativelanguage.googleapis.com/v1beta/models/gemini-embedding-001:embedContent?key=#{ENV['GEMINI_API_KEY']}"
+
     response = HTTParty.post(
-      "http://localhost:11434/api/embeddings",
+      url,
       headers: { "Content-Type" => "application/json" },
       body: {
-        model: "nomic-embed-text",
-        prompt: text
+        content: {
+          parts: [
+            { text: text }
+          ]
+        }
       }.to_json
     )
 
-    if response.success?
-      response["embedding"]
-    else
-      Rails.logger.error("Embedding error: #{response.body}")
-      nil
+    unless response.success?
+      Rails.logger.error("Gemini Embedding Error: #{response.body}")
+      return nil
     end
+
+    response["embedding"]["values"]
   end
 end

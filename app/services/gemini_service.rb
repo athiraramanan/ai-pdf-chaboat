@@ -23,7 +23,7 @@ class GeminiService
       payload.to_json,
       { "Content-Type" => "application/json" }
     )
-
+    byebug
     body = JSON.parse(response.body)
     byebug
     body

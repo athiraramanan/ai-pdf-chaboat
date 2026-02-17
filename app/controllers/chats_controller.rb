@@ -1,23 +1,3 @@
-# class ChatsController < ApplicationController
-#   def index
-#     @document = Document.find(params[:document_id])
-#   end
-
-#   def ask
-#     document = Document.find(params[:document_id])
-#     question = params[:question]
-
-#     question_embedding = EmbeddingService.embed(question)
-#     return render json: { answer: "Embedding failed" } if question_embedding.nil?
-
-#     chunks = VectorSearchService.search(question_embedding)
-#     context = chunks.map(&:content).join("\n")
-
-#     answer = LlmService.answer(context, question)
-
-#     render json: { answer: answer }
-#   end
-# end
 class ChatsController < ApplicationController
   def index
     @documents = Document.order(created_at: :desc)
@@ -25,25 +5,38 @@ class ChatsController < ApplicationController
   end
 
   def ask
-    document = Document.find_by(id: params[:document_id])
-    return render json: { answer: "Invalid document." } unless document
+  document = Document.find_by(id: params[:document_id])
+  return render json: { answer: "Invalid document." } unless document
 
-    question = params[:question]
+  question = params[:question]
 
-    question_embedding = EmbeddingService.embed(question)
-    return render json: { answer: "Embedding failed." } unless question_embedding
+  table_match = question.match(/table\s+\d+/i)
 
-    question_vector = "[#{question_embedding.join(",")}]"
+  if table_match
+    label = table_match[0]
 
     chunks = DocumentChunk
                .where(document_id: document.id)
-               .order(Arel.sql("embedding <-> '#{question_vector}'"))
-               .limit(4)
+               .where("content ~* ?", "\\m#{label}\\M")
+  else
+    embedding = EmbeddingService.embed(question)
+    return render json: { answer: "Embedding failed." } unless embedding
 
-    context = chunks.map(&:content).join("\n")
+    vector = "[#{embedding.join(",")}]"
 
-    answer = LlmService.answer(context, question)
-
-    render json: { answer: answer }
+    chunks = DocumentChunk
+               .where(document_id: document.id)
+               .order(Arel.sql("embedding <-> '#{vector}'"))
+               .limit(12)
   end
+
+  return render json: { answer: "No relevant content found." } if chunks.empty?
+
+  context = chunks.map(&:content).join("\n\n")
+
+  answer = LlmService.answer(context, question)
+
+  render json: { answer: answer }
+end
+
 end
