@@ -1,0 +1,22 @@
+<h2><%= @table.name %></h2>
+
+<table>
+  <thead>
+    <tr>
+      <th>Raw Data</th>
+      <th>AI Insight</th>
+      <th>Confidence</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% @table.extracted_rows.each do |row| %>
+      <tr class="<%= 'anomaly' if row.anomaly %>">
+        <td><%= row.raw_data["row"] %></td>
+        <td>
+          <%= row.ai_analysis&.dig("explanation") %>
+        </td>
+        <td><%= row.confidence %>%</td>
+      </tr>
+    <% end %>
+  </tbody>
+</table>

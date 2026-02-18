@@ -5,21 +5,18 @@ class ChatsController < ApplicationController
   end
 
   def ask
-  document = Document.find_by(id: params[:document_id])
-  return render json: { answer: "Invalid document." } unless document
+    document = Document.find_by(id: params[:document_id])
+    return render json: { answer: "Invalid document." } unless document
 
-  question = params[:question]
+    question = params[:question]
 
-  table_match = question.match(/table\s+\d+/i)
+    # 🔹 Detect pricing simulation question
+    if question.match(/margin.*\d+%/i)
+      return handle_margin_simulation(document, question)
+    end
 
-  if table_match
-    label = table_match[0]
-
-    chunks = DocumentChunk
-               .where(document_id: document.id)
-               .where("content ~* ?", "\\m#{label}\\M")
-  else
-    embedding = EmbeddingService.embed(question)
+    # 🔹 Normal RAG flow
+    embedding = GeminiService.embed(question)
     return render json: { answer: "Embedding failed." } unless embedding
 
     vector = "[#{embedding.join(",")}]"
@@ -27,16 +24,53 @@ class ChatsController < ApplicationController
     chunks = DocumentChunk
                .where(document_id: document.id)
                .order(Arel.sql("embedding <-> '#{vector}'"))
-               .limit(12)
+               .limit(10)
+
+    context = chunks.map(&:content).join("\n")
+
+    answer = GeminiService.generate(<<~PROMPT)
+      Use ONLY the context below to answer:
+
+      #{context}
+
+      Question:
+      #{question}
+    PROMPT
+
+    render json: { answer: answer }
   end
 
-  return render json: { answer: "No relevant content found." } if chunks.empty?
+  private
 
-  context = chunks.map(&:content).join("\n\n")
+  #
+  def handle_margin_simulation(document, question)
+    model = question.match(/HVAC-[A-Z0-9]+/i)&.to_s
+    return render json: { answer: "Please specify model name." } unless model
 
-  answer = LlmService.answer(context, question)
+    row = ExtractedRow
+            .joins(:extracted_table)
+            .where("raw_data::text ILIKE ?", "%#{model}%")
+            .first
 
-  render json: { answer: answer }
+    return render json: { answer: "Model not found." } unless row
+
+    values = row.raw_data["row"].scan(/\d+/).map(&:to_f)
+
+    base_cost = values[0]
+    region_adj = values[1]
+
+    new_margin = question.match(/(\d+)%/)[1].to_f
+
+    result = PricingEngine.calculate(
+      base_cost: base_cost,
+      region_adj: region_adj,
+      volume_disc: 0,
+      margin: new_margin
+    )
+
+    render json: {
+      answer: "With #{new_margin}% margin, final price would be #{result[:final_price]}"
+    }
+  end
 end
-
-end
+# (Base + RegionAdj) × (1 + Margin%)

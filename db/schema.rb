@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_02_14_204744) do
+ActiveRecord::Schema[7.2].define(version: 2026_02_18_173750) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
   enable_extension "vector"
@@ -53,7 +53,28 @@ ActiveRecord::Schema[7.2].define(version: 2026_02_14_204744) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "extracted_rows", force: :cascade do |t|
+    t.bigint "extracted_table_id", null: false
+    t.jsonb "raw_data"
+    t.jsonb "ai_analysis"
+    t.float "confidence"
+    t.boolean "anomaly", default: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["extracted_table_id"], name: "index_extracted_rows_on_extracted_table_id"
+  end
+
+  create_table "extracted_tables", force: :cascade do |t|
+    t.bigint "document_id", null: false
+    t.string "name"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["document_id"], name: "index_extracted_tables_on_document_id"
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "document_chunks", "documents"
+  add_foreign_key "extracted_rows", "extracted_tables"
+  add_foreign_key "extracted_tables", "documents"
 end
