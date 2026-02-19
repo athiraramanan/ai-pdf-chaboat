@@ -34,7 +34,6 @@ class PdfIngestionService
       table = document.extracted_tables.create!(name: title)
 
       rows = table_text.split("\n").reject(&:blank?)
-
       rows.each do |row|
         table.extracted_rows.create!(
           raw_data: { row: row }
