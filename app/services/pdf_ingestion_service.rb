@@ -1,7 +1,6 @@
 class PdfIngestionService
   def self.process(file)
     text = `pdftotext -layout "#{file.path}" -`
-
     document = Document.create!(title: file.original_filename)
 
     store_chunks(document, text)
@@ -29,11 +28,12 @@ class PdfIngestionService
     tables = text.scan(/Table\s+\d+.*?(?=Table\s+\d+|\z)/mi)
 
     tables.each do |table_text|
-      title = table_text.lines.first.strip
-
-      table = document.extracted_tables.create!(name: title)
+      table = document.extracted_tables.create!(
+        name: table_text.lines.first.strip
+      )
 
       rows = table_text.split("\n").reject(&:blank?)
+
       rows.each do |row|
         table.extracted_rows.create!(
           raw_data: { row: row }

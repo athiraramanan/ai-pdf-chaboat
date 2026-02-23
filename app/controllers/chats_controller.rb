@@ -8,28 +8,48 @@ class ChatsController < ApplicationController
     document = Document.find_by(id: params[:document_id])
     return render json: { answer: "Invalid document." } unless document
 
-    question = params[:question]
+    question = params[:question].to_s.strip
+    return render json: { answer: "Question cannot be blank." } if question.blank?
 
-    # 🔹 Detect pricing simulation question
-    if question.match(/margin.*\d+%/i)
-      return handle_margin_simulation(document, question)
+    # Margin Difference
+    if question.scan(/(\d+)%/).flatten.size >= 2
+      result = SimulationService.margin_difference(document, question)
+
+      return render json: {
+          answer: format_simulation_response(result)
+        }
     end
 
-    # 🔹 Normal RAG flow
+    # Single Margin
+    if question.match(/margin.*\d+%/i)
+      return render json: SimulationService.single_margin(document, question)
+    end
+
+    if question.match(/break.?even|reach.*\d+/i)
+      return render json: SimulationService.break_even(document, question)
+    end
+
+    # Revenue
+    if question.match(/revenue|sales impact/i)
+      return render json: RevenueService.project(document, question)
+    end
+
+    # Risk
+    if question.match(/risk/i)
+      return render json: RiskService.analyze(document, question)
+    end
+
+    # -----------------------
+    # Default RAG Flow
+    # -----------------------
     embedding = GeminiService.embed(question)
     return render json: { answer: "Embedding failed." } unless embedding
 
-    vector = "[#{embedding.join(",")}]"
-
-    chunks = DocumentChunk
-               .where(document_id: document.id)
-               .order(Arel.sql("embedding <-> '#{vector}'"))
-               .limit(10)
-
+    chunks = VectorSearchService.search(embedding, 10)
     context = chunks.map(&:content).join("\n")
 
     answer = GeminiService.generate(<<~PROMPT)
-      Use ONLY the context below to answer:
+      Use ONLY the context below to answer.
 
       #{context}
 
@@ -42,31 +62,18 @@ class ChatsController < ApplicationController
 
   private
 
-  #
-  def handle_margin_simulation(document, question)
-    model = question.match(/HVAC-[A-Z0-9]+/i)&.to_s
-    return render json: { answer: "Please specify model name." } unless model
-    row = ExtractedRow
-            .joins(:extracted_table)
-            .where("raw_data::text ILIKE ?", "%#{model}%")
-            .first
+  def format_simulation_response(result)
+    return result[:answer] if result[:answer]
 
-    return render json: { answer: "Model not found." } unless row
-    values = row.raw_data["row"].strip.split(/\s+/)
-    base_cost = values[1]
-    region_adj = values[2]
-    volume_disc = values[3]
-    new_margin = question.match(/(\d+)%/)[1].to_f
-    result = PricingEngine.calculate(
-      base_cost: base_cost,
-      region_adj: region_adj,
-      volume_disc: volume_disc,
-      margin: new_margin
-    )
-    p "#{result} resultresultresult"
-    render json: {
-      answer: "With #{new_margin}% margin, final price would be #{result[:final_price]}"
-    }
+    <<~TEXT
+    Model: #{result[:model]}
+
+    Margin #{result[:margin_1]}% → #{result[:price_1]}
+    Margin #{result[:margin_2]}% → #{result[:price_2]}
+
+    Difference: #{result[:difference]}
+    Percentage Impact: #{result[:percentage_impact]}%
+    TEXT
   end
+
 end
-# (Base + RegionAdj) × (1 + Margin%)
