@@ -24,7 +24,7 @@ class PricingEngine
     adjusted = base_cost.to_f + region_adj.to_f
     discounted = adjusted - volume_disc.to_f
     final = discounted * (1 + margin.to_f / 100.0)
-
+    binding.pry
     {
       adjusted_cost: adjusted.round(2),
       discounted_cost: discounted.round(2),
@@ -33,6 +33,7 @@ class PricingEngine
   end
 
   def self.break_even(discounted_cost:, target_price:)
+    binding.pry
     (((target_price / discounted_cost) - 1) * 100).round(2)
   end
 end

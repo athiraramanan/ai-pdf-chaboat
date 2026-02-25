@@ -9,9 +9,8 @@ class SimulationService
 
       row = find_row(document, model)
       return error("Model not found.") unless row
-
+      binding.pry
       base, region, volume = extract_values(row)
-
       result = PricingEngine.calculate(
         base_cost: base,
         region_adj: region,
@@ -35,7 +34,7 @@ class SimulationService
       return error("Model not found.") unless row
 
       base, region, volume = extract_values(row)
-
+      binding.pry
       result1 = PricingEngine.calculate(
         base_cost: base,
         region_adj: region,
@@ -75,7 +74,7 @@ class SimulationService
 
     row = find_row(document, model)
     return error("Model not found.") unless row
-
+    binding.pry
     base, region, volume = extract_values(row)
     discounted = base + region - volume
 
@@ -93,7 +92,7 @@ class SimulationService
     private
 
     def extract_model(question)
-      question.match(/HVAC-[A-Z0-9]+/i)&.to_s
+      AVAILABLE_MODELS.find { |m| question.downcase.include?(m.downcase) }
     end
 
     def extract_margins(question)
@@ -108,14 +107,51 @@ class SimulationService
         .first
     end
 
-    def extract_values(row)
-      values = row.raw_data["row"].split(/\s+/).reject(&:blank?)
-      base   = values[1].to_f
-      region = values[2].to_f
-      volume = values[3].to_f
+      AVAILABLE_MODELS = [
+        "HVAC-X100",
+        "HVAC-X200", 
+        "HVAC-X300", 
+        "HVAC-Z500",
+        "Daikin FTKM35",
+        "Voltas 183V",
+        "BlueStar IC318",
+        "LG RS-Q19",
+        "Carrier Ester CXI"
+      ]
 
-      [base, region, volume]
-    end
+      def extract_values(row)
+        values = row.raw_data["row"].split(/\s+/).reject(&:blank?)
+          # Detect Old HVAC format (starts with HVAC-)
+          if values.first.match?(/^HVAC-/i)
+           extracted_val = {
+              format: :enterprise,
+              model: values[0],
+              base_cost: values[1].to_f,
+              region_adj: values[2].to_f,
+              volume_discount: values[3].to_f,
+              margin: values[4].to_f
+            }
+
+          else
+            # Indian format (brand + model before numbers)
+
+            # Find first numeric column
+              first_number_index = values.index { |v| v.match?(/^\d+(\.\d+)?$/) }
+
+              model_name = values[0...first_number_index].join(" ")
+              binding.pry
+              extracted_val = {
+                format: :indian,
+                model: model_name,
+                base_cost: values[first_number_index].to_f,
+                region_adj: values[first_number_index + 1].to_f,
+                volume_discount: values[first_number_index + 2].to_f,
+                margin: values[first_number_index + 3].delete("%").to_f,
+                extra: values[-2..-1].join(" ")
+              }
+          end
+        [extracted_val[:base_cost], extracted_val[:region_adj], extracted_val[:volume_discount]]
+      end
 
     def error(msg)
       { answer: msg }

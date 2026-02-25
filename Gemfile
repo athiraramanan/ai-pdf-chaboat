@@ -26,7 +26,7 @@ gem "tailwindcss-rails"
 gem 'dotenv-rails'
 gem 'pgvector'  
 gem 'httparty'
-
+gem 'pry', '~> 0.15.0'
 
 # Use Kredis to get higher-level data types in Redis [https://github.com/rails/kredis]
 # gem "kredis"

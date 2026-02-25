@@ -10,10 +10,11 @@
 #   end
 # end
 class VectorSearchService
-  def self.search(embedding, limit = 5)
+  def self.search(embedding, document_id:, limit: 5)
     vector = "[#{embedding.join(",")}]"
 
     DocumentChunk
+      .where(document_id: document_id)
       .order(Arel.sql("embedding <-> '#{vector}'"))
       .limit(limit)
   end

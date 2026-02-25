@@ -15,7 +15,6 @@ class PdfIngestionService
       next unless embedding
 
       vector = "[#{embedding.join(",")}]"
-
       DocumentChunk.create!(
         document: document,
         content: chunk,
