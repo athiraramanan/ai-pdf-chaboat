@@ -10,16 +10,7 @@ class ChatsController < ApplicationController
 
     question = params[:question].to_s.strip
     return render json: { answer: "Question cannot be blank." } if question.blank?
-
-    # Margin Difference
-    if question.scan(/(\d+)%/).flatten.size >= 2
-      result = SimulationService.margin_difference(document, question)
-
-      return render json: {
-          answer: format_simulation_response(result)
-        }
-    end
-
+    
     # Margin Difference (two %)
     if question.scan(/\d+\s?%/).size >= 2
       result = SimulationService.margin_difference(document, question)

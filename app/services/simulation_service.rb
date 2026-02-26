@@ -34,7 +34,6 @@ class SimulationService
       return error("Model not found.") unless row
 
       base, region, volume = extract_values(row)
-      binding.pry
       result1 = PricingEngine.calculate(
         base_cost: base,
         region_adj: region,
@@ -74,7 +73,7 @@ class SimulationService
 
     row = find_row(document, model)
     return error("Model not found.") unless row
-    binding.pry
+
     base, region, volume = extract_values(row)
     discounted = base + region - volume
 
