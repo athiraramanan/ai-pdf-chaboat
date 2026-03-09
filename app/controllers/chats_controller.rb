@@ -10,40 +10,7 @@ class ChatsController < ApplicationController
 
     question = params[:question].to_s.strip
     return render json: { answer: "Question cannot be blank." } if question.blank?
-    
-    # Margin Difference (two %)
-    if question.scan(/\d+\s?%/).size >= 2
-      result = SimulationService.margin_difference(document, question)
-      return render json: { answer: format_simulation_response(result) }
-    end
 
-    # Break Even (target price intent)
-    if question.match(/break.?even|reach\s+\d+/i)
-      return render json: SimulationService.break_even(document, question)
-    end
-
-    # Single Margin (one %)
-    if question.scan(/\d+\s?%/).size == 1
-      return render json: SimulationService.single_margin(document, question)
-    end
-
-    # Revenue
-    if question.match(/revenue|sales impact|project/i)
-      return render json: RevenueService.project(document, question)
-    end
-
-    # Risk
-    if question.match(/risk/i)
-      return render json: RiskService.analyze(document, question)
-    end
-
-    # Risk
-    if question.match(/risk/i)
-      return render json: RiskService.analyze(document, question)
-    end
-    # -----------------------
-    # Default RAG Flow
-    # -----------------------
     embedding = GeminiService.embed(question)
     return render json: { answer: "Embedding failed." } unless embedding
 
@@ -52,34 +19,14 @@ class ChatsController < ApplicationController
       document_id: params[:document_id],
       limit: 10
     )
+
     context = chunks.map(&:content).join("\n")
 
-    answer = GeminiService.generate(<<~PROMPT)
-      Use ONLY the context below to answer.
-
-      #{context}
-
-      Question:
-      #{question}
-    PROMPT
+    answer = SimulationRagService.solve(
+      question: question,
+      context: context
+    )
 
     render json: { answer: answer }
   end
-
-  private
-
-  def format_simulation_response(result)
-    return result[:answer] if result[:answer]
-
-    <<~TEXT
-    Model: #{result[:model]}
-
-    Margin #{result[:margin_1]}% → #{result[:price_1]}
-    Margin #{result[:margin_2]}% → #{result[:price_2]}
-
-    Difference: #{result[:difference]}
-    Percentage Impact: #{result[:percentage_impact]}%
-    TEXT
-  end
-
 end

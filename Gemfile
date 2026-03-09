@@ -26,7 +26,6 @@ gem "tailwindcss-rails"
 gem 'dotenv-rails'
 gem 'pgvector'  
 gem 'httparty'
-gem 'pry', '~> 0.15.0'
 
 # Use Kredis to get higher-level data types in Redis [https://github.com/rails/kredis]
 # gem "kredis"
@@ -49,10 +48,13 @@ group :development, :test do
   gem "byebug"
   # Static analysis for security vulnerabilities [https://brakemanscanner.org/]
   gem "brakeman", require: false
+  gem "pry"
+  gem "pry-rails"
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false
 end
+
 
 group :development do
   # Use console on exceptions pages [https://github.com/rails/web-console]
