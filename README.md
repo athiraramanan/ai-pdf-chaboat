@@ -31,13 +31,6 @@ These brands are included only for **testing and demonstration purposes**.
 
 ---
 
-## Tables Included in the Report
-
-### Table 1 – Zonal Pricing Matrix (INR)
-
-This table represents base pricing structures used by HVAC manufacturers across different Indian regions.
-
-
 ## Example Questions to Test in Chat Application
 
 ### Basic Data Queries
