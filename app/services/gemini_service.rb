@@ -12,13 +12,11 @@ class GeminiService
         contents: [{ parts: [{ text: prompt }] }]
       }.to_json
     )
-    binding.pry
     return nil unless response.success?
     response.dig("candidates", 0, "content", "parts", 0, "text")
   end
 
   def self.embed(text)
-    binding.pry
     response = HTTParty.post(
       "#{BASE_URL}/models/gemini-embedding-001:embedContent?key=#{ENV['GEMINI_API_KEY']}",
       headers: { "Content-Type" => "application/json" },
@@ -27,7 +25,6 @@ class GeminiService
       }.to_json
     )
     return nil unless response.success?
-    binding.pry
     response.dig("embedding", "values")
   end
 end
